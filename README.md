@@ -1,27 +1,37 @@
 # doomsday-sim
 
-A small simulation of the "reality breach" scenario — timelines fail, the
-breach spreads, and the coalition tries to hold. Runs in the terminal and
-prints a step-by-step log plus a final report. Plain Python 3, no deps.
+A reality-breach containment simulation for the **Doomsday** setting. Pure
+Python, no dependencies, Python 3.8+.
 
-## Run
+## Run it
 
-```bash
-python3 sim.py
 ```
-
-## Options
-
-```bash
-python3 sim.py --steps 20        # number of simulation ticks (default 15)
-python3 sim.py --defense 0.6     # coalition defense strength, 0..1 (default 0.5)
-python3 sim.py --seed 7          # repeatable run
-python3 sim.py --quiet           # final report only
+python3 sim.py                 # default run
+python3 sim.py --seed 7        # reproducible run
+python3 sim.py --ticks 60      # cap the number of ticks
+python3 sim.py --delay 0.15    # pause between ticks to watch the meter
 ```
 
 ## What it models
 
-Each tick, the breach grows and the coalition pushes back. Growth and
-defense are stochastic. The run ends when the breach is sealed (contained)
-or fully consumes the map (collapse). The final report summarises the
-outcome, peak spread, and tick count.
+A breach sits at **50% instability**. Each tick:
+
+- the breach **grows**, faster the more unstable it already is;
+- your **containment** cell pushes back, weakened by any loss of integrity;
+- a **random surge** may spike instability, strain the cell, or give a lull;
+- when things are calm, the cell slowly recovers integrity.
+
+An ASCII meter prints every tick with the current reading and band
+(`STABILIZING → ELEVATED → SEVERE → CRITICAL`).
+
+## Outcomes
+
+| Outcome    | Meaning                                   | Exit code |
+|------------|-------------------------------------------|-----------|
+| `SEALED`   | Instability reached 0 — breach closed     | 0         |
+| `COLLAPSE` | Instability reached 100 — reality lost    | 1         |
+| `TIMEOUT`  | Hit the tick cap with the breach still open | 0       |
+
+A final report summarizes ticks elapsed, final and peak readings, remaining
+cell integrity, and the notable events along the way. Use `--seed` for a
+repeatable run.
